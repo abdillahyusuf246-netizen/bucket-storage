@@ -39,7 +39,7 @@ foreach (scandir($storageRoot) as $item) {
         $item !== "." &&
         $item !== ".." &&
         is_dir($storageRoot . "/" . $item) &&
-        !str_starts_with($item, ".")
+        str_starts_with($item, "bucket-")
     ) {
         $bucketNames[] = $item;
     }
@@ -167,7 +167,7 @@ if (
             $item !== "." &&
             $item !== ".." &&
             is_dir($storageRoot . "/" . $item) &&
-            !str_starts_with($item, ".")
+            str_starts_with($item, "bucket-")
         ) {
             $bucketNames[] = $item;
         }
@@ -344,6 +344,7 @@ if (
 
 // 8. Mengambil daftar file dalam folder
 $viewFolder = $_POST["target_folder"]
+    ?? $_GET["folder"]
     ?? ($folders[0] ?? "");
 
 $uploadedFiles = [];
@@ -569,10 +570,6 @@ if ($searchQuery !== "") {
 
         <div class="logo">☁ Bucket Storage</div>
 
-        <button class="create-btn">
-            + Buat Bucket
-        </button>
-
         <h4>DAFTAR BUCKET</h4>
     
 <form method="POST" style="margin-bottom: 20px;">
@@ -628,12 +625,6 @@ if ($searchQuery !== "") {
         <div class="topbar">
 
             <h2>Dashboard</h2>
-
-            <input
-                type="text"
-                class="search"
-                placeholder="Cari file..."
-            >
 
         </div>
 
@@ -701,6 +692,7 @@ if ($searchQuery !== "") {
     <form method="POST" style="margin:20px 0;">
         <input type="hidden" name="action"
                value="create_folder">
+        <input type="hidden" name="bucket" value="<?= htmlspecialchars($selectedBucket) ?>">
 
         <input type="text"
                name="folder_name"
@@ -728,10 +720,10 @@ if ($searchQuery !== "") {
 
         <?php foreach ($folders as $folder): ?>
 
-            <div style="padding:18px;
-                        background:#f1f7f5;
-                        border-radius:8px;
-                        min-width:160px;">
+            <a href="?bucket=<?= urlencode($selectedBucket) ?>&folder=<?= urlencode($folder) ?>"
+               style="padding:18px; border-radius:8px; min-width:160px;
+                      text-decoration:none; color:inherit;
+                      background:<?= $viewFolder === $folder ? '#cfe9e1' : '#f1f7f5' ?>;">
 
                 <div style="font-size:25px;">📁</div>
 
@@ -739,7 +731,7 @@ if ($searchQuery !== "") {
                     <?= htmlspecialchars($folder) ?>
                 </p>
 
-            </div>
+            </a>
 
         <?php endforeach; ?>
 
@@ -774,7 +766,7 @@ if ($searchQuery !== "") {
 
         <?php foreach ($folders as $folder): ?>
 
-            <option value="<?= htmlspecialchars($folder) ?>">
+            <option value="<?= htmlspecialchars($folder) ?>" <?= $viewFolder === $folder ? 'selected' : '' ?>>
                 <?= htmlspecialchars($folder) ?>
             </option>
 
@@ -827,6 +819,7 @@ if ($searchQuery !== "") {
           style="margin:0;">
 
         <input type="hidden" name="action" value="delete_file">
+        <input type="hidden" name="bucket" value="<?= htmlspecialchars($selectedBucket) ?>">
 
         <input type="hidden" name="file_name"
                value="<?= htmlspecialchars($file) ?>">
